@@ -1,0 +1,37 @@
+name = "assistant-worker"
+main = "src/index.ts"
+compatibility_date = "2026-07-01"
+compatibility_flags = ["nodejs_compat"]
+
+# ---------------------------------------------------------------------------
+# Vars (non-secret). Secrets are set with `wrangler secret put ANTHROPIC_API_KEY`.
+# ---------------------------------------------------------------------------
+[vars]
+# Comma-separated list of origins allowed to call this API.
+# Add your Cloudflare Pages URL after the first deploy, e.g.
+# "https://ai-phone-assistant.pages.dev,http://localhost:5173"
+ALLOWED_ORIGINS = "http://localhost:5173"
+# Claude model used for replies.
+CLAUDE_MODEL = "claude-opus-4-8"
+# Requests allowed per client IP per minute.
+RATE_LIMIT_PER_MINUTE = "20"
+
+# ---------------------------------------------------------------------------
+# Durable Objects — one ConversationSession object per assistant session.
+# ---------------------------------------------------------------------------
+[[durable_objects.bindings]]
+name = "CONVERSATION_SESSIONS"
+class_name = "ConversationSession"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["ConversationSession"]
+
+# ---------------------------------------------------------------------------
+# KV — used for rate limiting and the notes tool.
+# Create with: wrangler kv namespace create ASSISTANT_KV
+# then paste the generated id below.
+# ---------------------------------------------------------------------------
+[[kv_namespaces]]
+binding = "ASSISTANT_KV"
+id = "REPLACE_WITH_YOUR_KV_NAMESPACE_ID"
