@@ -1,0 +1,20 @@
+{
+  "name": "assistant-worker",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Cloudflare Worker API backend for the AI phone assistant",
+  "type": "module",
+  "scripts": {
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^0.112.0"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "^5.20260719.0",
+    "typescript": "^5.5.4",
+    "wrangler": "^4.112.0"
+  }
+}
