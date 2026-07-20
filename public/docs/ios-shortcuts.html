@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Jarvis — iOS Shortcuts setup</title>
+<link rel="icon" href="/icons/icon-192.png" />
+<style>
+  :root { color-scheme: dark; }
+  body { background:#0a0e1f; color:#eef2ff; font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; max-width:680px; margin:0 auto; padding:24px 20px 60px; line-height:1.55; }
+  h1 { font-size:1.4rem; } h2 { font-size:1.1rem; margin-top:2em; border-top:1px solid #262d4d; padding-top:1em; }
+  code, pre { background:#12172c; border:1px solid #262d4d; border-radius:6px; }
+  code { padding:2px 6px; font-size:0.9em; }
+  pre { padding:12px; overflow-x:auto; }
+  ol, ul { padding-left:1.3em; }
+  li { margin-bottom:0.6em; }
+  a { color:#8b5cf6; }
+  .back { display:inline-block; margin-bottom:16px; color:#9aa3c7; text-decoration:none; }
+</style>
+</head>
+<body>
+<a class="back" href="/">&larr; Back to Jarvis</a>
+<h1>Setting up the Jarvis Shortcut (iPhone)</h1>
+<p>iOS keeps Safari sandboxed away from Settings, alarms, and most apps. The Shortcuts app is
+Apple's supported way around that: Jarvis's server does the thinking, and a Shortcut you build
+once does the doing - with hands-free "Hey Siri, Jarvis" and Action Button support built in.</p>
+
+<h2>1. What the server sends back</h2>
+<pre><code>{
+  "reply": "Timer set for 5 minutes.",
+  "action": "set_timer",
+  "target": "",
+  "params": { "seconds": 300, "label": "" }
+}</code></pre>
+<p><code>action</code> is one of <code>none, open_app, open_settings, set_alarm, set_timer, create_note, open_url</code>.</p>
+
+<h2>2. Build the shortcut</h2>
+<p>Shortcuts app → <strong>+</strong> → name it exactly <strong>Jarvis</strong>.</p>
+<ol>
+  <li><strong>Dictate Text</strong> - captures what you say.</li>
+  <li><strong>Get Contents of URL</strong> → POST to your Worker's <code>/api/shortcut</code>,
+    header <code>Authorization: Bearer &lt;your token&gt;</code>, JSON body
+    <code>{"message": Dictated Text, "sessionId": "default"}</code>.</li>
+  <li><strong>Get Dictionary Value</strong> → key <code>reply</code> → <strong>Speak Text</strong>.</li>
+  <li><strong>Get Dictionary Value</strong> → key <code>action</code> (and separately, key
+    <code>params</code>) from the same response.</li>
+  <li><strong>If</strong> on <em>Action</em>, one branch per type you want:
+    <ul>
+      <li><code>set_alarm</code>: <strong>Date</strong> (Hour/Minute from Params) → <strong>Set Alarm</strong>.</li>
+      <li><code>set_timer</code>: <strong>Start Timer</strong> (seconds from Params.seconds).</li>
+      <li><code>create_note</code>: <strong>Create Note</strong> (title/body from Params) - writes into the real Notes app.</li>
+      <li><code>open_url</code>: <strong>Open URLs</strong> (Params.url).</li>
+      <li><code>open_app</code> / <code>open_settings</code>: a small If/Else ladder per target
+        string, e.g. <em>wifi</em> → Show Settings → Wi-Fi, <em>safari</em> → Open App → Safari,
+        otherwise → Open App → Settings. Add more branches for any target you use.</li>
+    </ul>
+  </li>
+  <li>Turn on <strong>Add to Siri</strong> and record a phrase. Optionally bind it to the
+    Action Button (Settings → Action Button → Shortcut, iPhone 15 Pro+).</li>
+</ol>
+
+<h2>3. Full details</h2>
+<p>The complete, unabridged recipe (including the typed-handoff branch used when Jarvis opens
+this Shortcut for you from the web app) lives in the project repository at
+<code>docs/ios-shortcuts.md</code>.</p>
+
+<h2>Known limits</h2>
+<ul>
+  <li>Exact action names shift slightly across iOS versions - use Shortcuts' search, it's forgiving.</li>
+  <li><code>open_app</code>/<code>open_settings</code> targets are a fixed list you maintain in the If ladder - an iOS constraint, not Jarvis's.</li>
+  <li>Server-side reminders don't yet push a notification at their due time (see CLAUDE.md).</li>
+</ul>
+</body>
+</html>
