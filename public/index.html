@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1" />
+<title>Jarvis</title>
+<meta name="description" content="Personal AI phone assistant that takes actions, not just chat." />
+<meta name="theme-color" content="#0a0e1f" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<meta name="apple-mobile-web-app-title" content="Jarvis" />
+<link rel="manifest" href="/manifest.webmanifest" />
+<link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
+<link rel="icon" href="/icons/icon-192.png" />
+<link rel="stylesheet" href="/style.css" />
+</head>
+<body>
+<div class="app">
+  <header class="topbar">
+    <div class="brand">
+      <span class="orb" aria-hidden="true"></span>
+      <span class="brand-name">Jarvis</span>
+    </div>
+    <button id="settingsBtn" class="icon-btn" aria-label="Settings" title="Settings">⚙</button>
+  </header>
+
+  <main id="log" class="log" role="log" aria-live="polite"></main>
+
+  <div id="actionTray" class="action-tray" hidden></div>
+
+  <form id="composer" class="composer">
+    <button type="button" id="micBtn" class="icon-btn mic" aria-label="Voice input" title="Voice input" hidden>🎙</button>
+    <input id="textInput" type="text" placeholder="Ask Jarvis to do something…" autocomplete="off" />
+    <button type="submit" class="send-btn" aria-label="Send">➤</button>
+  </form>
+</div>
+
+<dialog id="settingsDialog">
+  <form method="dialog" class="settings-form">
+    <h2>Settings</h2>
+
+    <label>
+      Access token
+      <input id="tokenInput" type="password" placeholder="Bearer token from wrangler secret" />
+    </label>
+    <p class="hint">Set once with <code>wrangler secret put ASSISTANT_TOKEN</code> on the server, then paste the same value here. Stored only in this browser's local storage.</p>
+
+    <label>
+      Server URL
+      <input id="serverInput" type="text" placeholder="https://jarvis-assistant.reloru.workers.dev" />
+    </label>
+
+    <div class="settings-row">
+      <button type="button" id="clearChatBtn" class="secondary-btn">Clear conversation</button>
+      <button type="button" id="installShortcutBtn" class="secondary-btn">iOS Shortcuts guide</button>
+    </div>
+
+    <h3>MCP servers</h3>
+    <p class="hint">External MCP tool servers Jarvis can call. See CLAUDE.md for details.</p>
+    <ul id="mcpServerList" class="mcp-list"></ul>
+    <div class="mcp-add">
+      <input id="mcpName" type="text" placeholder="Name" />
+      <input id="mcpUrl" type="text" placeholder="https://example.com/mcp" />
+      <button type="button" id="mcpAddBtn" class="secondary-btn">Add</button>
+    </div>
+
+    <menu>
+      <button value="cancel" class="secondary-btn">Close</button>
+      <button id="saveSettingsBtn" value="default" class="primary-btn">Save</button>
+    </menu>
+  </form>
+</dialog>
+
+<script src="/actions.js"></script>
+<script src="/app.js"></script>
+</body>
+</html>
